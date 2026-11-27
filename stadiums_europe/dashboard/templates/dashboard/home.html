@@ -1,0 +1,59 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+
+
+<div class="map-container">
+    <!-- Mode selector -->
+    <div class="d-flex justify-content-center">
+        <div class="card mode-card">
+            <div class="card-body"> 
+                <div class="dropdown">
+                    <button type="button" id="mode-display" class="btn dropdown-toggle" style="padding: 2px;" data-bs-toggle="dropdown">
+                        Mode: Explore
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li class="dropdown-header">Select a mode:</li>
+                        <li id="explore-search" class="dropdown-item"> Explore</li>
+                        <li id="nearest-search" class="dropdown-item"> Find 10 Nearest</li>
+                        <li id="radius-search" class="dropdown-item">Search within radius</li>
+                        <li id="area-search" class="dropdown-item">Search within an area</li>
+                        <li id="distance-search" class="dropdown-item">Find the Distance</li>
+                        <li id="country-search" class="dropdown-item">Filter by Country</li>
+                    </ul>
+                </div>
+                <div id="radius-display"></div>
+                <div id="country-selector" class="mb-2" style="display: none">
+                    <select id="country-filter" class="form-select form-select-sm">
+                        <option value="All">All Countries</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>  
+    <!-- Info Box -->
+    <div class="d-flex justify-content-end">
+        <div id="search-panel">
+            <h3 style="padding: 5px; text-align: center;">Stadium Finder</h3>
+            <p id="search-info" role="status" aria-live="polite" >
+                Click a Stadium Marker to view it's details
+            </p>
+            <div id="show-search">
+                <input type="text" id="searchInput" class="search-box" placeholder="Search Stadiums..." style="margin: 2px;">
+                <div id="searchResults"></div>
+            </div>
+            <div id="show-results"></div>
+            <button id="resetBtn" class="btn-reset">Reset</button>
+        </div>
+        <button id="toggleMenu">|||</button>
+    </div>
+    <div id="map"></div>
+
+    <!-- Stadium Counter -->
+    <div class="info-box">
+        <p>Stadiums Shown: <strong id="stadiumCount">0</strong></p>
+    </div>
+
+    <div class="loading" id="loading">Loading Stadiums data...</div>
+</div>
+{% endblock %}
