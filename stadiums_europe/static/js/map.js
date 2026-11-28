@@ -8,7 +8,9 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 let markers = {};
-let stadiumsData = {}
+let outlines = {};
+let stadiumsData = {};
+let countriesData = {};
 let proximityLayer;
 let searchMode = null;
 let radiusCircle = null;
@@ -42,22 +44,56 @@ togglePanel.addEventListener("click", () => {
 async function initMap() {
     showLoading(true);
     try{
-        const url = 'api/stadiums';
-        const response = await fetch(url);
+        let url = 'api/stadiums';
+        let response = await fetch(url);
         if(!response.ok) {
             throw new Error('HTTP ${response.status}: ${response.statusText}');
         }
-        const data = await response.json();
-        stadiumsData = data.features
+        let data = await response.json();
+        stadiumsData = data.features;
 
-        console.log('Adding Markers to Map');
-        addMarkersToMap(stadiumsData);
+        url = 'api/countries/countries_with_stadiums';
+        response = await fetch(url);
+        if(!response.ok) {
+            throw new Error('HTTP ${response.status}: ${response.statusText}');
+        }
+        data = await response.json();
+        countriesData = data.features;
+
+        console.log('Adding Countries to Map');
+        addCountriesToMap(countriesData);
+        //console.log('Adding Markers to Map');
+        //addMarkersToMap(stadiumsData);
 
     } catch (error) {
         console.error('Error initializing map: ', error);
     } finally{
         showLoading(false);
     }
+}
+
+function addCountriesToMap(countries) {
+    Object.values(outlines).forEach(outline => map.removeLayer(outline));
+
+    outlines = {};
+
+    countries.forEach(country => {
+        const coords = country.geometry;
+
+        console.log('Adding Countries to Map')
+        const outline = L.geoJSON(coords, {
+            fillColor: '#57d503',
+            color: '#037603',
+        }).addTo(map);
+
+
+        const properties = country.properties;
+        
+        const popupcontent = createPopUpContent(properties, "Country");
+        outline.bindPopup(popupcontent);
+        outlines[outline.id] = outline;
+
+    })
 }
 
 //Adds stadium object markers to the map
@@ -84,7 +120,7 @@ function addMarkersToMap(stadiums) {
 
         const properties = stadium.properties;
         
-        const popupcontent = createPopUpContent(properties);
+        const popupcontent = createPopUpContent(properties, "Stadium");
         marker.bindPopup(popupcontent);
 
         markers[stadium.id] = marker;
@@ -106,21 +142,30 @@ function addMarkersToMap(stadiums) {
 
 //Creates the pop-up information for each marker
 //Excludes all information about a stadium that is not known
-function createPopUpContent(stadium) {
+function createPopUpContent(object, mode) {
     let popup_content = "";
-    Object.entries(stadium).forEach(([key,value]) => {
-        //Make sure the value is known
-        if(value != null && value != "Unknown" && key != "name")
-        {
-            popup_content += `<p><strong>${key}:</strong> ${value}</p>`;
-        }
-    });
-    return `
-        <div class="popup">
-            <h3>${stadium.name}</h3>
-            ${popup_content}
-        </div>
-    `
+    if (mode=="Stadium"){
+        Object.entries(object).forEach(([key,value]) => {
+            //Make sure the value is known
+            if(value != null && value != "Unknown" && key != "name")
+            {
+                popup_content += `<p><strong>${key}:</strong> ${value}</p>`;
+            }
+        });
+        return `
+            <div class="popup">
+                <h3>${object.name}</h3>
+                ${popup_content}
+            </div>
+        `
+    }
+    else if(mode=="Country"){
+        return `
+            <div class="popup">
+                <h3>${object.name}</h3>
+            </div>        
+        `
+    }
 }
 
 //Sets up the search box - makes it ready for input and to show results.
@@ -760,7 +805,7 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('DOM loaded, initializing map...');
     initMap();
     console.log('Setting up Search Box');
-    setupSearchListener();
-    setupResetListener();
-    setupModeSearch();
+    //setupSearchListener();
+    //setupResetListener();
+    //setupModeSearch();
 });

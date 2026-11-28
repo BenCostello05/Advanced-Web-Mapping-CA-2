@@ -231,11 +231,16 @@ class CountryViewSet(viewsets.ReadOnlyModelViewSet):
                 location__within=country.geometry
             ).exists()
 
-            if has_stadiums: #If a stadium is found the country name is added to results
-                results.append(country.name)
+            if has_stadiums: #If a stadium is found the country is added to results
+                results.append(country)
 
-        #Returns the names of the countries found
-        return Response(results)
+        serializer = self.get_serializer(results, many=True)
+
+
+
+    
+        #Returns the countries found
+        return Response(serializer.data)
         
 
 
