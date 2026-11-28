@@ -11,6 +11,8 @@ let markers = {};
 let outlines = {};
 let stadiumsData = {};
 let countriesData = {};
+let outlineLayer;
+let markersLayer;
 let proximityLayer;
 let searchMode = null;
 let radiusCircle = null;
@@ -58,7 +60,9 @@ async function initMap() {
             throw new Error('HTTP ${response.status}: ${response.statusText}');
         }
         data = await response.json();
-        countriesData = data.features;
+        countriesData = data.features; 
+        outlineLayer = L.layerGroup().addTo(map);
+        markersLayer = L.layerGroup().addTo(map);
 
         console.log('Adding Countries to Map');
         addCountriesToMap(countriesData);
@@ -73,10 +77,11 @@ async function initMap() {
 }
 
 function addCountriesToMap(countries) {
-    Object.values(outlines).forEach(outline => map.removeLayer(outline));
+    outlineLayer.clearLayers();
+    markersLayer.clearLayers();
 
     outlines = {};
-
+    console.log(countries);
     countries.forEach(country => {
         const coords = country.geometry;
 
@@ -84,14 +89,20 @@ function addCountriesToMap(countries) {
         const outline = L.geoJSON(coords, {
             fillColor: '#57d503',
             color: '#037603',
-        }).addTo(map);
+        }).addTo(outlineLayer);
 
 
         const properties = country.properties;
-        
+
         const popupcontent = createPopUpContent(properties, "Country");
         outline.bindPopup(popupcontent);
         outlines[outline.id] = outline;
+
+
+        outline.on('dblclick', () => {
+            outline.closePopup();
+            showStadiumsInCountry(country);
+        })
 
     })
 }
@@ -99,7 +110,8 @@ function addCountriesToMap(countries) {
 //Adds stadium object markers to the map
 //Parameters - the stadium objects you want to display
 function addMarkersToMap(stadiums) {
-    Object.values(markers).forEach(marker => map.removeLayer(marker)); //Removes all markers
+    console.log("Adding markers to map");
+    markersLayer.clearLayers(); //Removes all markers
 
     markers = {};
     cityCount = stadiums.length;
@@ -116,7 +128,7 @@ function addMarkersToMap(stadiums) {
             radius: 4,
             fillColor: '#00eaff',
             color: '#057a97',
-        }).addTo(map);
+        }).addTo(markersLayer);
 
         const properties = stadium.properties;
         
@@ -166,6 +178,18 @@ function createPopUpContent(object, mode) {
             </div>        
         `
     }
+}
+
+function showStadiumsInCountry(country){
+    console.log('Showing stadiums in country')
+    outlineLayer.clearLayers();
+    filterStadiums(country.properties.name);
+    const outline = L.geoJSON(country.geometry, {
+        opacity: 0.4,
+        fillOpacity: 0.3,
+        fillColor: '#57d503',
+        color: '#037603',
+    }).addTo(outlineLayer);
 }
 
 //Sets up the search box - makes it ready for input and to show results.
@@ -242,7 +266,8 @@ function resetMap(){
         countryMenu.style.display = "none"; //Remove the country filter selector
     }
     setInfoText();
-    addMarkersToMap(stadiumsData);
+    addCountriesToMap(countriesData);
+    //addMarkersToMap(stadiumsData);
     map.closePopup();
 }
 
@@ -652,7 +677,7 @@ async function runSetCountryMenu() {
 
     //If a option is selected runs the filter
     countryMenu.addEventListener('change', function() {
-        filterStadiums(this.value);
+        //filterStadiums(this.value);
     })
 
 
@@ -682,7 +707,7 @@ async function runSetCountryMenu() {
 //Runs the filter - Gets all stadiums within a certain country
 //API Endpoint Used - /apu/stadiums/
 async function filterStadiums(country) {
-    if(searchMode !== 'country' || setCountriesMenu === false) return;
+    //if(searchMode !== 'country' || setCountriesMenu === false) return;
     console.log("Filtering Stadiums");
 
     const status = document.getElementById('search-info');
@@ -806,6 +831,6 @@ document.addEventListener('DOMContentLoaded', function() {
     initMap();
     console.log('Setting up Search Box');
     //setupSearchListener();
-    //setupResetListener();
+    setupResetListener();
     //setupModeSearch();
 });
