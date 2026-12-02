@@ -138,8 +138,8 @@ function addMarkersToMap(stadiums) {
         console.log('Adding Markers to Map')
         const marker = L.circleMarker([coords[1],coords[0]], {
             radius: 4,
-            fillColor: '#00eaff',
-            color: '#057a97',
+            fillColor: '#00818c',
+            color: '#013947',
         }).addTo(markersLayer);
 
         const properties = stadium.properties;
@@ -606,6 +606,7 @@ async function runProximitySearch(stadium) {
             addMarkersToMap(stadiums);
             //Zooms map into the selected stadium object nad displays markers above the nearest stadiums
             map.setView([lat, lng], Math.max(map.getZoom(), 8), { animate: false });
+            /*
             stadiums.slice(1,11).forEach((stadium) => 
                 {
                     const marker2 = L.marker([stadium.properties.latitude, stadium.properties.longitude]).addTo(proximityLayer);
@@ -615,6 +616,7 @@ async function runProximitySearch(stadium) {
                     });
                 }
             );
+            */
         }
         proximityComplete = true; //To keep track if it has been completed or not so it does not run again
     } catch (error) {
