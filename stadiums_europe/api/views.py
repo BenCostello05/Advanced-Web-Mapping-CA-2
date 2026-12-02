@@ -222,12 +222,17 @@ class CountryViewSet(viewsets.ReadOnlyModelViewSet):
     def countries_with_stadiums(self, request):
         """Gets all the countries names with stadiums in them"""
 
+        stadiumData = request.query_params.get('stadiums')
+
+        if stadiumData == "all":
+            stadiumData = Stadium
+            
         results = []
 
         for country in self.queryset:
             #Checks to see if a stadium is in the country
             #.exists() returns true if one is found and false if none
-            has_stadiums = Stadium.objects.filter(
+            has_stadiums = stadiumData.objects.filter(
                 location__within=country.geometry
             ).exists()
 
@@ -241,6 +246,7 @@ class CountryViewSet(viewsets.ReadOnlyModelViewSet):
     
         #Returns the countries found
         return Response(serializer.data)
+    
         
 
 

@@ -54,7 +54,7 @@ async function initMap() {
         let data = await response.json();
         stadiumsData = data.features;
 
-        url = 'api/countries/countries_with_stadiums';
+        url = `api/countries/countries_with_stadiums/?stadiums=${'all'}`;
         response = await fetch(url);
         if(!response.ok) {
             throw new Error('HTTP ${response.status}: ${response.statusText}');
@@ -190,19 +190,20 @@ function showStadiumsInCountry(country){
         fillColor: '#57d503',
         color: '#037603',
     }).addTo(outlineLayer);
+
+
 }
 
 //Sets up the search box - makes it ready for input and to show results.
 function setupSearchListener() {
     document.getElementById('searchInput').addEventListener('input', function(e) {
-        console.log("HERE");
         const query = e.target.value.toLowerCase();
         const resultsDiv = document.getElementById('searchResults');
 
         //Make sure something is inputted - if not reset map
         if (query.length === 0) {
             resultsDiv.innerHTML = '';
-            addMarkersToMap(stadiumsData);
+            addCountriesToMap(countriesData);
             return;
         }
         
@@ -210,6 +211,7 @@ function setupSearchListener() {
         const filtered = stadiumsData.filter(stadium => 
             stadium.properties.name.toLowerCase().includes(query)
         );
+
         
         //If no stadiums are found
         if (filtered.length === 0) {
@@ -352,6 +354,7 @@ function setupModeSearch() {
         }
     });
 
+    /*
     //Filter by Country Search
     document.getElementById('country-search').addEventListener('click', () => {
         if(searchMode != 'country') {
@@ -368,7 +371,9 @@ function setupModeSearch() {
 
             setSearchMode('country');
         }
+    
     });
+    */
 
 
 }
@@ -830,7 +835,7 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('DOM loaded, initializing map...');
     initMap();
     console.log('Setting up Search Box');
-    //setupSearchListener();
+    setupSearchListener();
     setupResetListener();
-    //setupModeSearch();
+    setupModeSearch();
 });
