@@ -218,21 +218,32 @@ class CountryViewSet(viewsets.ReadOnlyModelViewSet):
 
     
      #To call function api/countries/countries_within_stadium - Get Method
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=['get', 'post'])
     def countries_with_stadiums(self, request):
         """Gets all the countries names with stadiums in them"""
+        stadiumData = StadiumViewSet().queryset
 
-        stadiumData = request.query_params.get('stadiums')
+        if request.method == 'POST':
+            try:
+                parameter = request.data['filteredStadiums']
+            except (KeyError):
+                return None, Response(
+                {"error": "Stadiums object must be given"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+            stadiums = parameter
+            stadium_ids = [stadium['id'] for stadium in stadiums]
 
-        if stadiumData == "all":
-            stadiumData = Stadium
-            
+            stadiumData = Stadium.objects.filter(
+                id__in=stadium_ids
+            )
+
         results = []
 
         for country in self.queryset:
             #Checks to see if a stadium is in the country
             #.exists() returns true if one is found and false if none
-            has_stadiums = stadiumData.objects.filter(
+            has_stadiums = stadiumData.filter(
                 location__within=country.geometry
             ).exists()
 

@@ -54,7 +54,7 @@ async function initMap() {
         let data = await response.json();
         stadiumsData = data.features;
 
-        url = `api/countries/countries_with_stadiums/?stadiums=${'all'}`;
+        url = 'api/countries/countries_with_stadiums';
         response = await fetch(url);
         if(!response.ok) {
             throw new Error('HTTP ${response.status}: ${response.statusText}');
@@ -78,7 +78,6 @@ async function initMap() {
 
 function addCountriesToMap(countries) {
     outlineLayer.clearLayers();
-    markersLayer.clearLayers();
 
     outlines = {};
     console.log(countries);
@@ -87,6 +86,8 @@ function addCountriesToMap(countries) {
 
         console.log('Adding Countries to Map')
         const outline = L.geoJSON(coords, {
+            opacity: 0.4,
+            fillOpacity: 0.3,
             fillColor: '#57d503',
             color: '#037603',
         }).addTo(outlineLayer);
@@ -196,41 +197,76 @@ function showStadiumsInCountry(country){
 
 //Sets up the search box - makes it ready for input and to show results.
 function setupSearchListener() {
+    const url = `api/countries/countries_with_stadiums`;
+    let searchTimeout;
     document.getElementById('searchInput').addEventListener('input', function(e) {
-        const query = e.target.value.toLowerCase();
-        const resultsDiv = document.getElementById('searchResults');
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            const query = e.target.value.toLowerCase();
+            const resultsDiv = document.getElementById('searchResults');
 
-        //Make sure something is inputted - if not reset map
-        if (query.length === 0) {
-            resultsDiv.innerHTML = '';
-            addCountriesToMap(countriesData);
-            return;
-        }
-        
-        //Finds stadiums that includes the search input
-        const filtered = stadiumsData.filter(stadium => 
-            stadium.properties.name.toLowerCase().includes(query)
-        );
+            //Make sure something is inputted - if not reset map
+            if (query.length === 0) {
+                resultsDiv.innerHTML = '';
+                addCountriesToMap(countriesData);
+                markersLayer.clearLayers();
+                return;
+            }
 
-        
-        //If no stadiums are found
-        if (filtered.length === 0) {
-            resultsDiv.innerHTML = '<p style="color: #999;">No Stadiums found</p>';
-           
-            Object.values(markers).forEach(marker => map.removeLayer(marker));
-            markers = {};
-        } else {
-            //If stadiums are found only the stadiums found are displayed
-            addMarkersToMap(filtered);
+            //Finds stadiums that includes the search input
+            const filtered = stadiumsData.filter(stadium => 
+                stadium.properties.name.toLowerCase().includes(query)
+            );
 
-            resultsDiv.innerHTML = filtered.map(stadium => `
-                <div class="results" onclick="goToStadium(${stadium.id})">
-                    <strong>${stadium.properties.name}</strong>
-                </div>
-            `).join('');
-        
-        }
+            
+            //If no stadiums are found
+            if (filtered.length === 0) {
+                resultsDiv.innerHTML = '<p style="color: #999;">No Stadiums found</p>';
+                  outlineLayer.clearLayers();
+                
+                Object.values(markers).forEach(marker => map.removeLayer(marker));
+                markers = {};
+            } else {
+                //If stadiums are found only the stadiums found are displayed
+                addMarkersToMap(filtered);
+
+                countriesFilteredStadiums(filtered);
+
+                resultsDiv.innerHTML = filtered.map(stadium => `
+                    <div class="results" onclick="goToStadium(${stadium.id})">
+                        <strong>${stadium.properties.name}</strong>
+                    </div>
+                `).join('');
+            
+            }
+        }, 500)
     });
+}
+
+async function countriesFilteredStadiums(filteredStadiums){
+    let data;
+    try {
+        const response = await fetch(
+            '/api/countries/countries_with_stadiums/',
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(
+                    {filteredStadiums}
+                )
+            }
+        );
+        data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);
+    } catch (error) {
+        status.textContent = error.message;
+    }
+
+    addCountriesToMap(data.features)
+    
+
+
+    
 }
 
 //When a stadium is clicked set the map view to that stadium - zooms in on stadium location
