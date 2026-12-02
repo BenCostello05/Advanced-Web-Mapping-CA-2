@@ -11,6 +11,8 @@ let markers = {};
 let outlines = {};
 let stadiumsData = {};
 let countriesData = {};
+let searchData = {};
+let filterCountry = [];
 let outlineLayer;
 let markersLayer;
 let proximityLayer;
@@ -53,6 +55,7 @@ async function initMap() {
         }
         let data = await response.json();
         stadiumsData = data.features;
+        searchData = stadiumsData;
 
         url = 'api/countries/countries_with_stadiums';
         response = await fetch(url);
@@ -196,6 +199,7 @@ function showStadiumsInCountry(country){
         Click a Stadium Marker to view it's details <br>
         Filter by: ${country.properties.name}
     `;
+    filterCountry = [country];
 
 
 
@@ -205,6 +209,8 @@ function showStadiumsInCountry(country){
 function setupSearchListener() {
     const url = `api/countries/countries_with_stadiums`;
     let searchTimeout;
+    searchData = stadiumsData;
+    filterCountry = [];
     document.getElementById('searchInput').addEventListener('input', function(e) {
         clearTimeout(searchTimeout);
         searchTimeout = setTimeout(() => {
@@ -214,13 +220,20 @@ function setupSearchListener() {
             //Make sure something is inputted - if not reset map
             if (query.length === 0) {
                 resultsDiv.innerHTML = '';
-                addCountriesToMap(countriesData);
-                markersLayer.clearLayers();
+                if (filterCountry.length != 0 ) {
+                    console.log(searchData);
+                    addCountriesToMap(filterCountry);
+                    addMarkersToMap(searchData);
+                }
+                else {
+                    addCountriesToMap(countriesData);
+                    markersLayer.clearLayers();
+                }
                 return;
             }
 
             //Finds stadiums that includes the search input
-            const filtered = stadiumsData.filter(stadium => 
+            const filtered = searchData.filter(stadium => 
                 stadium.properties.name.toLowerCase().includes(query)
             );
 
@@ -295,6 +308,8 @@ function resetMap(){
     else {
         document.getElementById('searchInput').value = '';
         document.getElementById('searchResults').innerHTML = '';
+        filterCountry = [];
+        searchData = stadiumsData;
     }
     map.setView([54.5, 15.2], 4);
     if(searchMode === 'country'){
@@ -771,6 +786,7 @@ async function filterStadiums(country) {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
         addMarkersToMap(data.features);
+        searchData = data.features;
         
     } catch (error) {
         status.textContent = error.message;
