@@ -28,6 +28,7 @@ let distanceLayer;
 let distanceLine = null;
 let distanceComplete = false;
 let setCountriesMenu = false;
+let areaComplete = false;
 
 console.log('Map Set up');
 
@@ -102,19 +103,20 @@ function addCountriesToMap(countries) {
         outline.bindPopup(popupcontent);
         outlines[outline.id] = outline;
 
+            outline.on('click', (event) => {
+                if(searchMode === 'area' && !areaComplete) {
+                    outline.closePopup();
+                    mapAreaSearchPoints(event);
+                }
+            })
 
-        outline.on('click', (event) => {
-            if(searchMode === 'area') {
-                outline.closePopup();
-                mapAreaSearchPoints(event);
-            }
-        })
 
-
-        outline.on('dblclick', () => {
-            outline.closePopup();
-            showStadiumsInCountry(country);
-        })
+            outline.on('dblclick', () => {
+                if(!distanceComplete && !areaComplete && !proximityComplete) {
+                    outline.closePopup();
+                    showStadiumsInCountry(country);
+                }
+            })
 
     })
 }
@@ -597,13 +599,13 @@ async function runProximitySearch(stadium) {
                 animate: false
             });
             map.setView([lat, lng], map.getZoom(), { animate: false });
-            addMarkersToMap(stadiums);
+            countriesFilteredStadiums(stadiums, 0);
             markers[stadium.id].openPopup();
         } else {
             //If doing nearest search 
             //Slice data to after the first object to not include selected stadium object
             showResults(stadiums.slice(1,11), heading);
-            addMarkersToMap(stadiums);
+            countriesFilteredStadiums(stadiums, 0);
             //Zooms map into the selected stadium object nad displays markers above the nearest stadiums
             map.setView([lat, lng], Math.max(map.getZoom(), 8), { animate: false });
             /*
@@ -671,7 +673,7 @@ async function runAreaSearch(){
         showResults(stadiums,heading);
         //Adds a polygon in green connecting all 4 points to display the area searched
         //Zooms into it and makes sure it fits screen
-        addMarkersToMap(stadiums)
+        countriesFilteredStadiums(stadiums, 0);
         areaPolygon = L.polygon(areaPoints, {
             color: '#228719',
             fillOpacity: 0.08,
@@ -684,6 +686,8 @@ async function runAreaSearch(){
         
     } catch (error) {
         status.textContent = error.message;
+    } finally {
+        areaComplete = true;
     }
 
 }
@@ -896,6 +900,7 @@ function clearResults() {
     proximityLayer?.clearLayers();
     proximityComplete = false;
     distanceComplete = false;
+    areaComplete = false;
     document.getElementById('show-results').replaceChildren();
     areaPoints = [];
     distancePoints = [];
