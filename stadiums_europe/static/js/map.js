@@ -66,8 +66,7 @@ async function initMap() {
 
         console.log('Adding Countries to Map');
         addCountriesToMap(countriesData);
-        //console.log('Adding Markers to Map');
-        //addMarkersToMap(stadiumsData);
+
 
     } catch (error) {
         console.error('Error initializing map: ', error);
@@ -191,6 +190,13 @@ function showStadiumsInCountry(country){
         fillColor: '#57d503',
         color: '#037603',
     }).addTo(outlineLayer);
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchResults').innerHTML = '';
+    document.getElementById('search-info').innerHTML = `
+        Click a Stadium Marker to view it's details <br>
+        Filter by: ${country.properties.name}
+    `;
+
 
 
 }
@@ -227,8 +233,6 @@ function setupSearchListener() {
                 Object.values(markers).forEach(marker => map.removeLayer(marker));
                 markers = {};
             } else {
-                //If stadiums are found only the stadiums found are displayed
-                addMarkersToMap(filtered);
 
                 countriesFilteredStadiums(filtered);
 
@@ -263,9 +267,7 @@ async function countriesFilteredStadiums(filteredStadiums){
     }
 
     addCountriesToMap(data.features)
-    
-
-
+    addMarkersToMap(filteredStadiums);
     
 }
 
@@ -305,7 +307,7 @@ function resetMap(){
     }
     setInfoText();
     addCountriesToMap(countriesData);
-    //addMarkersToMap(stadiumsData);
+    markersLayer.clearLayers();
     map.closePopup();
 }
 
@@ -473,7 +475,8 @@ function setInfoText(){
             return;
         default:
             search_info.innerHTML = `
-                Click a Stadium Marker to view it's details
+                Click a Stadium Marker to view it's details <br>
+                Filter by: All Countries
             `;
             return;
             
