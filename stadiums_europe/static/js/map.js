@@ -12,6 +12,7 @@ let outlines = {};
 let stadiumsData = {};
 let countriesData = {};
 let searchData = {};
+let searchNumber = 0;
 let filterCountry = [];
 let outlineLayer;
 let markersLayer;
@@ -209,9 +210,11 @@ function showStadiumsInCountry(country){
 function setupSearchListener() {
     const url = `api/countries/countries_with_stadiums`;
     let searchTimeout;
+    searchNumber = 0;
     searchData = stadiumsData;
     filterCountry = [];
     document.getElementById('searchInput').addEventListener('input', function(e) {
+        searchNumber++;
         clearTimeout(searchTimeout);
         searchTimeout = setTimeout(() => {
             const query = e.target.value.toLowerCase();
@@ -228,6 +231,7 @@ function setupSearchListener() {
                 else {
                     addCountriesToMap(countriesData);
                     markersLayer.clearLayers();
+                     document.getElementById('stadiumCount').textContent = 0;
                 }
                 return;
             }
@@ -244,10 +248,11 @@ function setupSearchListener() {
                   outlineLayer.clearLayers();
                 
                 Object.values(markers).forEach(marker => map.removeLayer(marker));
+                 document.getElementById('stadiumCount').textContent = 0;
                 markers = {};
             } else {
 
-                countriesFilteredStadiums(filtered);
+                countriesFilteredStadiums(filtered, searchNumber);
 
                 resultsDiv.innerHTML = filtered.map(stadium => `
                     <div class="results" onclick="goToStadium(${stadium.id})">
@@ -260,9 +265,10 @@ function setupSearchListener() {
     });
 }
 
-async function countriesFilteredStadiums(filteredStadiums){
+async function countriesFilteredStadiums(filteredStadiums, searchId){
     let data;
     try {
+        showLoading(true);
         const response = await fetch(
             '/api/countries/countries_with_stadiums/',
             {
@@ -279,8 +285,11 @@ async function countriesFilteredStadiums(filteredStadiums){
         status.textContent = error.message;
     }
 
-    addCountriesToMap(data.features)
-    addMarkersToMap(filteredStadiums);
+    if(searchId == searchNumber){
+        addCountriesToMap(data.features)
+        addMarkersToMap(filteredStadiums);
+    }
+    showLoading(false);
     
 }
 
@@ -310,6 +319,7 @@ function resetMap(){
         document.getElementById('searchResults').innerHTML = '';
         filterCountry = [];
         searchData = stadiumsData;
+        searchNumber = 0;
     }
     map.setView([54.5, 15.2], 4);
     if(searchMode === 'country'){
@@ -323,6 +333,7 @@ function resetMap(){
     setInfoText();
     addCountriesToMap(countriesData);
     markersLayer.clearLayers();
+    document.getElementById('stadiumCount').textContent = 0;
     map.closePopup();
 }
 
