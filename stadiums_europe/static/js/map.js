@@ -29,6 +29,8 @@ let distanceLine = null;
 let distanceComplete = false;
 let setCountriesMenu = false;
 let areaComplete = false;
+let popUpMode = 'info';
+let initial_marker_popup = true;
 
 console.log('Map Set up');
 
@@ -103,20 +105,21 @@ function addCountriesToMap(countries) {
         outline.bindPopup(popupcontent);
         outlines[outline.id] = outline;
 
-            outline.on('click', (event) => {
-                if(searchMode === 'area' && !areaComplete) {
-                    outline.closePopup();
-                    mapAreaSearchPoints(event);
-                }
-            })
+        outline.on('click', (event) => {
+            console.log("here");
+            if(searchMode === 'area' && !areaComplete) {
+                outline.closePopup();
+                mapAreaSearchPoints(event);
+            }
+        })
 
 
-            outline.on('dblclick', () => {
-                if(!distanceComplete && !areaComplete && !proximityComplete) {
-                    outline.closePopup();
-                    showStadiumsInCountry(country);
-                }
-            })
+        outline.on('dblclick', () => {
+            if(!distanceComplete && !areaComplete && !proximityComplete && searchMode != 'area') {
+                outline.closePopup();
+                showStadiumsInCountry(country);
+            }
+        })
 
     })
 }
@@ -124,6 +127,7 @@ function addCountriesToMap(countries) {
 //Adds stadium object markers to the map
 //Parameters - the stadium objects you want to display
 function addMarkersToMap(stadiums) {
+    initial_marker_popup = true;
     console.log("Adding markers to map");
     markersLayer.clearLayers(); //Removes all markers
 
@@ -145,13 +149,16 @@ function addMarkersToMap(stadiums) {
         }).addTo(markersLayer);
 
         const properties = stadium.properties;
-        
+
         const popupcontent = createPopUpContent(properties, "Stadium");
-        marker.bindPopup(popupcontent);
+        marker.bindPopup(popupcontent, {
+            closeOnClick: false,
+        });
 
         markers[stadium.id] = marker;
 
         marker.on('click', (event) => {
+            
             //Used for nearest and radius search - only runs when map has not completed one of these searches
             if(!proximityComplete) runProximitySearch(stadium)
             
@@ -162,8 +169,58 @@ function addMarkersToMap(stadiums) {
             }
         })
 
+
+        marker.on('popupopen', () => {
+            const popupinfo =  document.getElementById("popup-info")
+            const infobutton = document.getElementById("infobutton")
+
+            infobutton.addEventListener('click', () => {
+                if(popUpMode == 'info') {
+                    infobutton.textContent = "Stadium Info"
+                    popupinfo.textContent = "Loading Weather..."
+                    fetchWeatherData(properties.latitude, properties.longitude).then(weather => {
+                        const weathercontent = createPopUpContent(weather,"Weather");
+                        popupinfo.innerHTML = `${weathercontent}`;
+                        popUpMode = 'weather';
+                        console.log(popUpMode);
+                    })
+                }
+                else {
+                    infobutton.textContent = "Weather"
+                    popupinfo.textContent = "Loading Info..."
+                    console.log("1");
+                    const infocontent = createPopUpContent(properties, "Stadium");
+                    console.log(infocontent)
+                    popupinfo.innerHTML = `${infocontent}`
+
+                    popUpMode = 'info';
+                }
+                
+            })
+        })
+
     });
 
+    initial_marker_popup = false;
+
+}
+
+
+async function fetchWeatherData(lat,lng) {
+    
+    const weatherUrl = `/api/stadiums/weather/?lng=${lng}&lat=${lat}`;
+    try {
+        const response = await fetch(weatherUrl);
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.error || `Request failed (HTTP ${response.status})`);
+        }
+
+        return(data)
+    } catch (error) {
+        console.error('Error fetching weather:', error);
+    }
 }
 
 //Creates the pop-up information for each marker
@@ -178,12 +235,21 @@ function createPopUpContent(object, mode) {
                 popup_content += `<p><strong>${key}:</strong> ${value}</p>`;
             }
         });
-        return `
-            <div class="popup">
-                <h3>${object.name}</h3>
-                ${popup_content}
-            </div>
-        `
+
+        if(initial_marker_popup) {
+            return `
+                <div class="popup">
+                    <h3>${object.name}</h3>
+                    <div id="popup-info">
+                        ${popup_content}
+                    </div>
+                    <button id="infobutton">Weather</button>
+                </div>
+            `
+        }
+        else {
+            return popup_content
+        }
     }
     else if(mode=="Country"){
         return `
@@ -191,6 +257,14 @@ function createPopUpContent(object, mode) {
                 <h3>${object.name}</h3>
             </div>        
         `
+    }
+    else if(mode=="Weather") {
+        console.log(object)
+        Object.entries(object).forEach(([key,value]) => {
+            popup_content += `<p><strong>${key}:</strong> ${value}</p>`;
+        });
+        return popup_content
+        
     }
 }
 
@@ -742,11 +816,11 @@ async function runDistanceCheck() {
                 padding: [30, 30],
                 animate: false
         });
-
-        distanceComplete = true;
         
     } catch (error) {
         status.textContent = error.message;
+    } finally {
+        distanceComplete = true;
     }
 }
 

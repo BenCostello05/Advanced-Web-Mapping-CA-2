@@ -26,6 +26,9 @@ SECRET_KEY =  os.environ.get("SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "TRUE") == "True"
 
+XWEATHER_CLIENT_ID = os.environ.get("XWEATHER_CLIENT_ID")
+XWEATHER_CLIENT_SECRET = os.environ.get("XWEATHER_CLIENT_SECRET")
+
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'

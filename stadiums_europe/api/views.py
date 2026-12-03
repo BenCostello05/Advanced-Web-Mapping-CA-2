@@ -5,6 +5,8 @@ from rest_framework.response import Response
 from django.contrib.gis.geos import Point, Polygon
 from django.contrib.gis.db.models.functions import Distance
 from django.contrib.gis.measure import D
+from django.conf import settings
+import requests
 import json
 
 
@@ -204,6 +206,64 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
                 {'error': 'Invalid coordinates'},
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+    @action(detail=False, methods=['get'])
+    def weather(self, request):
+        xweather_url  = "https://data.api.xweather.com/conditions/closest"
+
+        lat = request.query_params.get('lat')
+        lng = request.query_params.get('lng')
+
+        if not lat or not lng:
+            return Response(
+                {'error': 'lat, lng and distance parameters are required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        client_id = getattr(settings, 'XWEATHER_CLIENT_ID', None)
+        client_secret = getattr(settings, 'XWEATHER_CLIENT_SECRET', None)
+
+        if not client_id or not client_secret:
+            return Response({'error': 'XWeather API credentials (XWEATHER_CLIENT_ID and XWEATHER_CLIENT_SECRET) are not configured'}, status=503)
+
+        params = {
+            'p': f"{lat},{lng}",
+            'client_id': client_id,
+            'client_secret': client_secret,
+            'units': 'metric',  # Metric units for Celsius, m/s, etc.
+        }
+
+        try:
+            response = requests.get(xweather_url, params=params, timeout=5)
+            response.raise_for_status()
+            weather_data = response.json()
+
+            # XWeather returns data nested inside response -> periods
+            period = weather_data['response'][0]['periods'][0]
+
+            result = {
+                'temperature': period.get('tempC'),
+                'wind_speed': period.get('windSpeedMPS'),
+                'description': period.get('weather'),
+                'icon': period.get('icon'),
+            }
+            return Response(result)
+
+        except requests.exceptions.HTTPError as e:
+            # Never return str(e): it contains the request URL, including sensitive credentials
+            status = e.response.status_code
+            if status == 401:
+                message = 'XWeather rejected the API credentials'
+            else:
+                message = f'XWeather returned HTTP {status}'
+            return Response({'error': message}, status=502)
+        except requests.exceptions.RequestException:
+            return Response({'error': 'Could not get a response from XWeather'}, status=502)
+        except (KeyError, IndexError):
+            return Response({'error': 'Unexpected response format from XWeather'}, status=502)
+
+
+
 
 #The view set for the Country model/data
 class CountryViewSet(viewsets.ReadOnlyModelViewSet):
