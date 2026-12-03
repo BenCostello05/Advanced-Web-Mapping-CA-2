@@ -30,6 +30,8 @@ body {
 
 .popup {
     width: fit-content;
+    text-align: center;
+    align-content: center;
 }
 
 .popup h3 {

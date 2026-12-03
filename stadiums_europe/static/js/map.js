@@ -170,9 +170,11 @@ function addMarkersToMap(stadiums) {
         })
 
 
+
         marker.on('popupopen', () => {
-            const popupinfo =  document.getElementById("popup-info")
-            const infobutton = document.getElementById("infobutton")
+            //Gets the current markers popup info and button
+            const popupinfo = marker.getPopup().getElement().querySelector("#popup-info");
+            const infobutton = marker.getPopup().getElement().querySelector("#infobutton");
 
             infobutton.addEventListener('click', () => {
                 if(popUpMode == 'info') {
@@ -197,6 +199,10 @@ function addMarkersToMap(stadiums) {
                 }
                 
             })
+        })
+
+        marker.on('popupclose', () => {
+            popUpMode = 'info';
         })
 
     });
@@ -259,10 +265,13 @@ function createPopUpContent(object, mode) {
         `
     }
     else if(mode=="Weather") {
+        const iconUrl = `https://cdn.aerisapi.com/wxblox/icons/${encodeURIComponent(object["icon"])}`;
         console.log(object)
-        Object.entries(object).forEach(([key,value]) => {
-            popup_content += `<p><strong>${key}:</strong> ${value}</p>`;
-        });
+        popup_content += `<img id="img" src=${iconUrl} alt=${object["description"]}></img>`;
+        popup_content += `<h4><strong>${object["description"]}</strong></h4>`;
+        popup_content += `<p><strong>Temperature: </strong>${Number(object["temperature"]).toFixed(1)}°C</p>`;
+        popup_content += `<p><strong>Wind Speed:</strong> ${Number(object["wind_speed"])} m/s</p>`;
+
         return popup_content
         
     }
