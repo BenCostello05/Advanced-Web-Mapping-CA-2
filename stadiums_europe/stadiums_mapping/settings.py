@@ -33,6 +33,10 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/"
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -51,6 +55,7 @@ INSTALLED_APPS = [
     'drf_spectacular',
     'countries',
     'django_filters',
+    'authentication',
 ]
 
 MIDDLEWARE = [
