@@ -8,6 +8,8 @@ from django.contrib.gis.measure import D
 from django.conf import settings
 import requests
 import json
+from django.views.decorators.http import require_safe
+from authentication.security import api_login_required
 
 
 from stadiums.models import Stadium
@@ -35,6 +37,7 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
 
     #To call function api/stadiums/radius - Get Method
     @action(detail=False, methods=['get'])
+    @api_login_required
     def radius(self,request):
         """Get all stadiums within a certain radius"""
         #Gets the latitude,longitude and distance from the parameters
@@ -81,6 +84,7 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
     
     #To call function api/stadiums/nearest - Get Method
     @action(detail=False, methods=['get'])
+    @api_login_required
     def nearest(self,request):
         """Get the 10 nearest stadiums to a certain stadium"""
         #Gets the latitude and longitude from the parameters
@@ -125,6 +129,7 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
             )
 
     #To call function api/stadiums/within_bounds - Get Method
+    @api_login_required
     @action(detail=False, methods=['get'])
     def within_bounds(self, request):
         """Gets all stadiums within a certain area - Requires a points array with 4 points"""
@@ -168,6 +173,7 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
 
     #To call function api/stadiums/distance - Get Method
     @action(detail=False, methods=['get'])
+    @api_login_required
     def distance(self, request):
         """Gets the distance between two stadium points"""
 

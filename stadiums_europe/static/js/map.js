@@ -441,36 +441,10 @@ function setupModeSearch() {
     const mode_display = document.getElementById('mode-display');
     const info_display = document.getElementById('show-search');
 
-    //Radius Search
-    document.getElementById('radius-search').addEventListener('click', () => {
-        if(searchMode != 'radius') {
-            mode_display.innerHTML = `
-                Mode: Radius Search     
-            `;
-            document.getElementById("radius-display").innerHTML = `
-                <label id="radius-control" for="radius-input">
-                    <br>Radius (km)
-                <input id="radius-input" type="number" min="1" max="20000" value="100">
-                </label>
-            `;
-            info_display.innerHTML = '';
-
-            setSearchMode('radius');
-        }
-    });
-
-    //Nearest Search
-    document.getElementById('nearest-search').addEventListener('click', () => {
-        if(searchMode != 'nearest') {
-            mode_display.innerHTML = `
-                Mode: Nearest Search   
-            `;
-            document.getElementById("radius-display").innerHTML = '';
-            info_display.innerHTML = '';
-
-            setSearchMode('nearest');
-        }
-    });
+    const radius_search = document.getElementById('radius-search');
+    const nearest_search = document.getElementById('nearest-search');
+    const area_search = document.getElementById('area-search');
+    const distance_search = document.getElementById('distance-search');
 
     //Explore Mode
     document.getElementById('explore-search').addEventListener('click', () => {
@@ -487,54 +461,65 @@ function setupModeSearch() {
             setSearchMode(null);
         }
     });
+    if(radius_search && nearest_search && area_search && distance_search) {
+        //Radius Search
+        document.getElementById('radius-search').addEventListener('click', () => {
+            if(searchMode != 'radius') {
+                mode_display.innerHTML = `
+                    Mode: Radius Search     
+                `;
+                document.getElementById("radius-display").innerHTML = `
+                    <label id="radius-control" for="radius-input">
+                        <br>Radius (km)
+                    <input id="radius-input" type="number" min="1" max="20000" value="100">
+                    </label>
+                `;
+                info_display.innerHTML = '';
 
-    //Area Search
-    document.getElementById('area-search').addEventListener('click', () => {
-        if(searchMode != 'area') {
-            mode_display.innerHTML = `
-                Mode: Area Search   
-            `;
-            document.getElementById("radius-display").innerHTML = '';
-            info_display.innerHTML = '';
-
-            setSearchMode('area');
-        }
-    });
-
-    //Distance Search
-    document.getElementById('distance-search').addEventListener('click', () => {
-        if(searchMode != 'distance') {
-            mode_display.innerHTML = `
-                Mode: Distance 
-            `;
-            document.getElementById("radius-display").innerHTML = '';
-            info_display.innerHTML = '';
-
-            setSearchMode('distance');
-        }
-    });
-
-    /*
-    //Filter by Country Search
-    document.getElementById('country-search').addEventListener('click', () => {
-        if(searchMode != 'country') {
-            mode_display.innerHTML = `
-                Mode: Country Filter
-            `;
-            document.getElementById("radius-display").innerHTML = '';
-            info_display.innerHTML = '';
-            
-            const countryMenu = document.getElementById("country-selector");
-            if(countryMenu.style.display === "none") {
-                    countryMenu.style.display = "block";
+                setSearchMode('radius');
             }
+        });
 
-            setSearchMode('country');
-        }
-    
-    });
-    */
+        //Nearest Search
+        document.getElementById('nearest-search').addEventListener('click', () => {
+            if(searchMode != 'nearest') {
+                mode_display.innerHTML = `
+                    Mode: Nearest Search   
+                `;
+                document.getElementById("radius-display").innerHTML = '';
+                info_display.innerHTML = '';
 
+                setSearchMode('nearest');
+            }
+        });
+
+
+        //Area Search
+        document.getElementById('area-search').addEventListener('click', () => {
+            if(searchMode != 'area') {
+                mode_display.innerHTML = `
+                    Mode: Area Search   
+                `;
+                document.getElementById("radius-display").innerHTML = '';
+                info_display.innerHTML = '';
+
+                setSearchMode('area');
+            }
+        });
+
+        //Distance Search
+        document.getElementById('distance-search').addEventListener('click', () => {
+            if(searchMode != 'distance') {
+                mode_display.innerHTML = `
+                    Mode: Distance 
+                `;
+                document.getElementById("radius-display").innerHTML = '';
+                info_display.innerHTML = '';
+
+                setSearchMode('distance');
+            }
+        });
+    }
 
 }
 

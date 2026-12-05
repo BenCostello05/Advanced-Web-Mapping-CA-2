@@ -1,5 +1,6 @@
 {% extends 'dashboard/base.html' %}
 
+
 {% block content %}
 
 
@@ -15,10 +16,13 @@
                     <ul class="dropdown-menu">
                         <li class="dropdown-header">Select a mode:</li>
                         <li id="explore-search" class="dropdown-item"> Explore</li>
-                        <li id="nearest-search" class="dropdown-item"> Find 10 Nearest</li>
-                        <li id="radius-search" class="dropdown-item">Search within radius</li>
-                        <li id="area-search" class="dropdown-item">Search within an area</li>
-                        <li id="distance-search" class="dropdown-item">Find the Distance</li>
+                        {% if user.is_authenticated %}
+                            <li id="nearest-search" class="dropdown-item"> Find 10 Nearest</li>
+                            <li id="radius-search" class="dropdown-item">Search within radius</li>
+                            <li id="area-search" class="dropdown-item">Search within an area</li>
+                            <li id="distance-search" class="dropdown-item">Find the Distance</li>
+                        {% endif %}
+                    
                         <!-- <li id="country-search" class="dropdown-item">Filter by Country</li> -->
                     </ul>
                 </div>
