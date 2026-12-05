@@ -287,6 +287,7 @@ class CountryViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=False, methods=['get', 'post'])
     def countries_with_stadiums(self, request):
         """Gets all the countries names with stadiums in them"""
+        print("got here")
         stadiumData = StadiumViewSet().queryset
 
         if request.method == 'POST':

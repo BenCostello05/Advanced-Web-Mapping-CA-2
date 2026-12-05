@@ -361,25 +361,65 @@ function setupSearchListener() {
     });
 }
 
+
+function getCSRFToken() {
+    // Try to get from global variable first
+    if (window.CSRF_TOKEN) {
+        return window.CSRF_TOKEN;
+    }
+
+    // Try to get from cookie
+    const name = 'csrftoken';
+    let cookieValue = null;
+
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+
+    // Try to get from meta tag
+    if (!cookieValue) {
+        const csrfMeta = document.querySelector('meta[name=csrf-token]');
+        if (csrfMeta) {
+            cookieValue = csrfMeta.getAttribute('content');
+        }
+    }
+
+    return cookieValue || '';
+}
+
 async function countriesFilteredStadiums(filteredStadiums, searchId){
     let data;
     try {
         showLoading(true);
+        console.log("strating fetch");
         const response = await fetch(
             '/api/countries/countries_with_stadiums/',
             {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                },
                 body: JSON.stringify(
                     {filteredStadiums}
                 )
             }
         );
+        console.log(response);
         data = await response.json();
+        console.log("hello", data);
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);
     } catch (error) {
         status.textContent = error.message;
     }
+
+    console.log("here" , data);
 
     if(searchId == searchNumber){
         addCountriesToMap(data.features)
