@@ -58,18 +58,19 @@
         <p>Stadiums Shown: <strong id="stadiumCount">0</strong></p>
     </div>
 
-    <div id="signInInfo">
-        {% if user.is_authenticated %}
-            Signed in as {{ user.get_username }}
-            <form method="post" action="{% url 'logout' %}" class="d-inline">
-                {% csrf_token %}
-                <button class="btn btn-sm btn-light" type="submit">Sign out</button>
-            </form>
-        {% else %}
-            <a class="btn btn-sm btn-light" href="{% url 'login' %}">Sign in</a>
-        {% endif %}
+    <div class="d-flex justify-content-center">
+        <div id="signInInfo">
+            {% if user.is_authenticated %}
+                Signed in as {{ user.get_username }}
+                <form method="post" action="{% url 'logout' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-light" type="submit">Sign out</button>
+                </form>
+            {% else %}
+                <a class="btn btn-sm btn-light" href="{% url 'login' %}">Sign in</a>
+            {% endif %}
+        </div>
     </div>
-
 
 
     <div class="loading" id="loading">Loading Stadiums data...</div>

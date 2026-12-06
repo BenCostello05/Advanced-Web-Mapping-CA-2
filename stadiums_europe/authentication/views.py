@@ -12,4 +12,4 @@ def register(request):
             return render(request, 'authentication/register_complete.html')
     else:
         form = UserRegistrationForm()
-        return render(request, 'authentication/register.html', {'form': form})
+    return render(request, 'authentication/register.html', {'form': form})

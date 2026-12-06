@@ -266,7 +266,6 @@ function createPopUpContent(object, mode) {
     }
     else if(mode=="Weather") {
         const iconUrl = `https://cdn.aerisapi.com/wxblox/icons/${encodeURIComponent(object["icon"])}`;
-        console.log(object)
         popup_content += `<img id="img" src=${iconUrl} alt=${object["description"]}></img>`;
         popup_content += `<h4><strong>${object["description"]}</strong></h4>`;
         popup_content += `<p><strong>Temperature: </strong>${Number(object["temperature"]).toFixed(1)}°C</p>`;
