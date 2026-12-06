@@ -31,6 +31,7 @@ let setCountriesMenu = false;
 let areaComplete = false;
 let popUpMode = 'info';
 let initial_marker_popup = true;
+const isMobile = L.Browser.mobile;
 
 console.log('Map Set up');
 
@@ -39,12 +40,7 @@ const searchPanel = document.getElementById('search-panel');
 
 //Displays the info box menu when the button is clicked in mobile mode - toggles the display style between block and none
 togglePanel.addEventListener("click", () => {
-    if(searchPanel.style.display === "none") {
-        searchPanel.style.display = "block";
-    }
-    else {
-        searchPanel.style.display = "none";
-    }
+    searchPanel.classList.toggle("show");
 })
 
 
@@ -106,11 +102,16 @@ function addCountriesToMap(countries) {
         outlines[outline.id] = outline;
 
         outline.on('click', (event) => {
-            console.log("here");
+            if(isMobile) {
+                if(!distanceComplete && !areaComplete && !proximityComplete && searchMode != 'area') {
+                    showStadiumsInCountry(country);
+                }
+            }
             if(searchMode === 'area' && !areaComplete) {
                 outline.closePopup();
                 mapAreaSearchPoints(event);
             }
+            
         })
 
 

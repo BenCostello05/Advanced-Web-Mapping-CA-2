@@ -235,11 +235,6 @@ ul {
 
 
 
-
-
-
-
-
 /* Responsive Design */
 @media (max-width: 768px) {
     #search-panel {
@@ -250,7 +245,10 @@ ul {
         border-radius: 0px 0px 10px 10px;
     }
 
-
+    #search-panel.show {
+        display: block;
+    }
+    
     #toggleMenu {
         display: block;
         top: 5px;
@@ -260,6 +258,10 @@ ul {
         background: white;
         box-shadow: 0px 2px 10px black;
 
+    }
+
+    .info-box {
+        display: none;
     }
 
 }
