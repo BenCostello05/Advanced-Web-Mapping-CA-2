@@ -398,7 +398,6 @@ async function countriesFilteredStadiums(filteredStadiums, searchId){
     let data;
     try {
         showLoading(true);
-        console.log("strating fetch");
         const response = await fetch(
             '/api/countries/countries_with_stadiums/',
             {
@@ -411,15 +410,12 @@ async function countriesFilteredStadiums(filteredStadiums, searchId){
                 )
             }
         );
-        console.log(response);
         data = await response.json();
-        console.log("hello", data);
         if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);
     } catch (error) {
         status.textContent = error.message;
     }
 
-    console.log("here" , data);
 
     if(searchId == searchNumber){
         addCountriesToMap(data.features)
