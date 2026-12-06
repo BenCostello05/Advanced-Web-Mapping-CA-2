@@ -33,6 +33,8 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+SITE_NAME = 'Stadium Mapping'
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
