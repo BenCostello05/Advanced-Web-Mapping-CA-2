@@ -706,7 +706,7 @@ function setInfoText(){
 
         case 'area':
             search_info.innerHTML = `
-                Click 4 points to create an area
+                Click to create 4 points for an area to search for stadiums in
             `;
             return;
         
