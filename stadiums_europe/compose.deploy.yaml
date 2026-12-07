@@ -34,6 +34,7 @@ services:
     restart: unless-stopped
 
   web:
+    #On vm/cloud deployment build changed to image: bcostello27/stadiums_europe-web:latest
     build:
       context: .
       dockerfile: Dockerfile.deploy
@@ -64,8 +65,10 @@ services:
     restart: unless-stopped
 
   nginx:
+    #build changed to image: bcostello27/stadiums_europe-nginx:latest
     build: ./nginx
     ports:
+    #On vm/cloud deployment set to "8080/80"
       - "127.0.0.1:8080:80"
     volumes:
       - static_files:/srv/static:ro
