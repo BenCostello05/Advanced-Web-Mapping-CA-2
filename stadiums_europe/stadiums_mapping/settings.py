@@ -35,6 +35,7 @@ SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 SITE_NAME = 'Stadium Mapping'
+DEFAULT_FROM_EMAIL = 'Stadium Mapping <noreply@stadiummapping.com>'
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"

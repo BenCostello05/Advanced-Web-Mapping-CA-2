@@ -154,19 +154,23 @@ function addCountriesToMap(countries) {
             }
         })
         
-        //When the mouse hovers over a outline it creates a stronger outline around it so the user knows what country they are on
-        outline.on('mouseover', () => {
-            outline.setStyle({
-                weight: 8
-            });
-        })
+        //If distance,area or proximity has completed mouse over/out should not run
+        if(!distanceComplete && !areaComplete && !proximityComplete) {
+            //When the mouse hovers over a outline it creates a stronger outline around it so the user knows what country they are on
+            outline.on('mouseover', () => {
+                outline.setStyle({
+                    weight: 8
+                });
+            })
 
-        //When the user stops hovering over that outline it goes back to normal
-        outline.on('mouseout', () => {
-            outline.setStyle({
-                weight: 1
-            });
-        })
+            //When the user stops hovering over that outline it goes back to normal
+            outline.on('mouseout', () => {
+                outline.setStyle({
+                    weight: 1
+                });
+            })
+        
+        }
 
     })
 }
