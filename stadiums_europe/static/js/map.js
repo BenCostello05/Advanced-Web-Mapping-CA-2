@@ -155,7 +155,7 @@ function addCountriesToMap(countries) {
         })
         
         //If distance,area or proximity has completed mouse over/out should not run
-        if(!distanceComplete && !areaComplete && !proximityComplete) {
+        if(!distanceComplete && !areaComplete && !proximityComplete && filterCountry.length == 0) {
             //When the mouse hovers over a outline it creates a stronger outline around it so the user knows what country they are on
             outline.on('mouseover', () => {
                 outline.setStyle({
