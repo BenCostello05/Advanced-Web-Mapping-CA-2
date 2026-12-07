@@ -235,7 +235,7 @@ ul {
 
 
 
-/* Responsive Design */
+/* Responsive Design - used when it is a mobile application - removes the info box showing the amount of stadiums from screen */
 @media (max-width: 768px) {
     #search-panel {
         display: none;

@@ -20,13 +20,15 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from django.contrib.auth import views as auth_views
 from .health import ready
 
+#These are the urls for the main application
 urlpatterns = [
-    path("health/ready/", ready, name="ready"),
-    path('admin/', admin.site.urls),
-    path('api/', include('api.urls')),
-    path('', include('dashboard.urls')),
-    path('accounts/', include('authentication.urls')),
+    path("health/ready/", ready, name="ready"), #The health ready check for the database
+    path('admin/', admin.site.urls), #Admin page
+    path('api/', include('api.urls')), #Api urls
+    path('', include('dashboard.urls')), #Main url - dashboard home page
+    path('accounts/', include('authentication.urls')), #Authentication url - login,register,password reset
 
+    #Api documentation urls
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
 

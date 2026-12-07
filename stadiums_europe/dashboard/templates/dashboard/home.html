@@ -1,9 +1,12 @@
+<!--This is the html for the main dashboard/map page-->
+
 {% extends 'dashboard/base.html' %}
 
 
 {% block content %}
 
 
+<!-- This is mode selector the appears at the top middle of the screen-->
 <div class="map-container">
     <!-- Mode selector -->
     <div class="d-flex justify-content-center">
@@ -28,7 +31,7 @@
             </div>
         </div>
     </div>  
-    <!-- Info Box -->
+    <!-- This is the info box that appears in the top right of the screen -->
     <div class="d-flex justify-content-end">
         <div id="search-panel">
             <h3 style="padding: 5px; text-align: center;">Stadium Finder</h3>
@@ -47,13 +50,15 @@
     </div>
     <div id="map"></div>
 
+    <!-- This is the info box in the bottom left that shows the amount of stadiums on screen-->
     <div class="info-box">
         <p>Stadiums Shown: <strong id="stadiumCount">0</strong></p>
     </div>
 
+    <!-- This is the user authentication box at the bottom that will display sign in or the username and sign out-->
     <div class="d-flex justify-content-center">
         <div id="signInInfo">
-            {% if user.is_authenticated %}
+            {% if user.is_authenticated %} <!-- Checks if user is signed in and if so displays the user's username and sing out button-->
                 Signed in as {{ user.get_username }}
                 <form method="post" action="{% url 'logout' %}" class="d-inline">
                     {% csrf_token %}
@@ -65,7 +70,7 @@
         </div>
     </div>
 
-
+    <!-- This is the loading box that appears on screen when data is loading-->
     <div class="loading" id="loading">Loading Stadiums data...</div>
 </div>
 {% endblock %}

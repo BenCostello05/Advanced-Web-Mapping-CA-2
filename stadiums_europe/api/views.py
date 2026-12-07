@@ -216,26 +216,34 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
                 {'error': 'Invalid coordinates'},
                 status=status.HTTP_400_BAD_REQUEST
             )
-
+    
+    #To call function api/stadiums/weather - Get Method
     @action(detail=False, methods=['get'])
     def weather(self, request):
+
+        #Xweather url
         xweather_url  = "https://data.api.xweather.com/conditions/closest"
 
+        #Gets the latitude and longitiude points passed into api endpoint
         lat = request.query_params.get('lat')
         lng = request.query_params.get('lng')
 
+        #Make sure the latitude and longitude are set
         if not lat or not lng:
             return Response(
                 {'error': 'lat, lng and distance parameters are required'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        #Gets the Xweather client id and secret stored in settings
         client_id = getattr(settings, 'XWEATHER_CLIENT_ID', None)
         client_secret = getattr(settings, 'XWEATHER_CLIENT_SECRET', None)
 
+        #Makes sure that they are configured
         if not client_id or not client_secret:
             return Response({'error': 'XWeather API credentials (XWEATHER_CLIENT_ID and XWEATHER_CLIENT_SECRET) are not configured'}, status=503)
 
+        #sets up the parameters for the xweather api endpoint url
         params = {
             'p': f"{lat},{lng}",
             'client_id': client_id,
@@ -244,13 +252,15 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
         }
 
         try:
+
             response = requests.get(xweather_url, params=params, timeout=5)
             response.raise_for_status()
-            weather_data = response.json()
+            weather_data = response.json() #Stores the weather data returned
 
             # XWeather returns data nested inside response -> periods
             period = weather_data['response'][0]['periods'][0]
 
+            #Creates a dictionary result of the resulting weather data
             result = {
                 'temperature': period.get('tempC'),
                 'wind_speed': period.get('windSpeedMPS'),
@@ -260,7 +270,6 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
             return Response(result)
 
         except requests.exceptions.HTTPError as e:
-            # Never return str(e): it contains the request URL, including sensitive credentials
             status = e.response.status_code
             if status == 401:
                 message = 'XWeather rejected the API credentials'
