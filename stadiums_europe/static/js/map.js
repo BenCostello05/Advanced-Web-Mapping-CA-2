@@ -482,14 +482,7 @@ function resetMap(){
         searchNumber = 0;
     }
     map.setView([54.5, 15.2], 4);
-    if(searchMode === 'country'){
-        document.getElementById('country-filter').selectedIndex = 0;
-    }
 
-    const countryMenu = document.getElementById("country-selector");
-    if(searchMode !== 'country' && countryMenu.style.display === "block") {
-        countryMenu.style.display = "none"; //Remove the country filter selector
-    }
     setInfoText();
     addCountriesToMap(countriesData);
     markersLayer.clearLayers();
@@ -603,10 +596,6 @@ function setSearchMode(mode) {
 
     map.getContainer().style.cursor = searchMode ? 'crosshair' : '';
 
-    if(searchMode === 'country') {
-        runSetCountryMenu();
-        map.getContainer().style.cursor = '';
-    }
     setInfoText();
     clearResults();
     resetMap();
@@ -639,11 +628,6 @@ function setInfoText(){
                 Click 2 markers to get the distance between them in KM
             `;
             return;
-        case 'country':
-            search_info.innerHTML = `
-                Select a country to filter by
-            `;
-            return;
         default:
             search_info.innerHTML = `
                 Click a Stadium Marker to view it's details <br>
@@ -660,7 +644,7 @@ function setInfoText(){
 //API Endpoint used - api/stadiums/radius/ or api/stadiums/nearest/
 //Parameters: Latitude and Longitude of selected stadium object
 async function runProximitySearch(stadium) {
-    if (searchMode === null || searchMode === 'area' || searchMode === 'distance' || searchMode === 'country') return;
+    if (searchMode === null || searchMode === 'area' || searchMode === 'distance') return;
     console.log("Running proximity mode:", searchMode);
     let radiusKm = 0;
     const lat = stadium.properties.latitude;
@@ -880,47 +864,6 @@ async function runDistanceCheck() {
     } finally {
         distanceComplete = true;
     }
-}
-
-//Sets the country filter menu with the countries that have stadiums in them
-//API Endpoint used - /api/countries/countries_with_stadiums
-async function runSetCountryMenu() {
-    if(searchMode !== 'country') return;
-    console.log("Running country filter:");
-
-    const countryMenu = document.getElementById('country-filter');
-    const status = document.getElementById('search-info');
-
-    //Makes sure countries do not duplicate in the selector
-    if(setCountriesMenu === true) return;
-
-    //If a option is selected runs the filter
-    countryMenu.addEventListener('change', function() {
-        //filterStadiums(this.value);
-    })
-
-
-    let option;
-    try {
-        let url = `/api/countries/countries_with_stadiums`;
-        const response = await fetch(url);
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || `Search failed (${response.status})`);  
-        //Adds the countries as options to the selector
-        data.forEach( country => {
-            option = document.createElement('option');
-            option.textContent = country;
-            option.value = country;
-            countryMenu.append(option);
-        })
-
-        setCountriesMenu = true;
-        
-    } catch (error) {
-        status.textContent = error.message;
-    }
-
-
 }
 
 //Runs the filter - Gets all stadiums within a certain country

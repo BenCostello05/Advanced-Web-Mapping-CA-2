@@ -36,6 +36,7 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
         return queryset
 
     #To call function api/stadiums/radius - Get Method
+    #Requires user to be logged in to work
     @action(detail=False, methods=['get'])
     @api_login_required
     def radius(self,request):
@@ -83,6 +84,7 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
             )
     
     #To call function api/stadiums/nearest - Get Method
+    #Requires user to be logged in to work
     @action(detail=False, methods=['get'])
     @api_login_required
     def nearest(self,request):
@@ -129,6 +131,7 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
             )
 
     #To call function api/stadiums/within_bounds - Get Method
+    #Requires user to be logged in to work
     @api_login_required
     @action(detail=False, methods=['get'])
     def within_bounds(self, request):
@@ -172,6 +175,7 @@ class StadiumViewSet(viewsets.ReadOnlyModelViewSet):
             )
 
     #To call function api/stadiums/distance - Get Method
+    #Requires user to be logged in to work
     @action(detail=False, methods=['get'])
     @api_login_required
     def distance(self, request):
@@ -283,14 +287,19 @@ class CountryViewSet(viewsets.ReadOnlyModelViewSet):
         return queryset
 
     
-     #To call function api/countries/countries_within_stadium - Get Method
+    #To call function api/countries/countries_within_stadium - Get & POST Method
+    #Get method used when setting up country outlines on map - get is for all stadiums and getting the countries that these stadiums are in
+    #Post method used for only showing certain countries that have a certain set fo stadiums - post gets a list of filtered stadiums that
+    #will then provide the countries that these stadiums are in.
     @action(detail=False, methods=['get', 'post'])
     def countries_with_stadiums(self, request):
         """Gets all the countries names with stadiums in them"""
-        stadiumData = StadiumViewSet().queryset
+        stadiumData = StadiumViewSet().queryset #If it is a get method it will use the normal stadium queryset
 
+        #If it is a POST method used
         if request.method == 'POST':
-            try:
+            try: 
+                #Will get the filtered stadiums data that is passed in the url method
                 parameter = request.data['filteredStadiums']
             except (KeyError):
                 return None, Response(
@@ -298,14 +307,16 @@ class CountryViewSet(viewsets.ReadOnlyModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
             stadiums = parameter
-            stadium_ids = [stadium['id'] for stadium in stadiums]
+            stadium_ids = [stadium['id'] for stadium in stadiums] #get all stadium ids in a list
 
+            #Filter the stadiums data to only the stadiums passed in as filteredstadiums - this allows filters to be used as it only works on querysets
             stadiumData = Stadium.objects.filter(
                 id__in=stadium_ids
             )
 
         results = []
 
+        #Loops through all countries in the database
         for country in self.queryset:
             #Checks to see if a stadium is in the country
             #.exists() returns true if one is found and false if none
