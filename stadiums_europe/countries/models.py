@@ -5,7 +5,7 @@ from django.contrib.gis.db import models
 #geometry - MultiPolygon - The coordinates for the country’s boundary
 class Country(models.Model):
     name =  models.CharField(max_length=200)
-    geometry = models.MultiPolygonField(srid=4326)
+    geometry = models.MultiPolygonField(srid=4326, spatial_index=True)
 
     def __str__(self):
         return f"{self.name}"

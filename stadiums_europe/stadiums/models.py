@@ -18,7 +18,7 @@ class Stadium(models.Model):
     capacity = models.IntegerField(null=True, blank=True)
     operator = models.CharField(max_length=200, null=True, blank=True)
     wheelchair_access = models.CharField(max_length=50, null=True, blank=True)
-    location = models.PointField(srid=4326)
+    location = models.PointField(srid=4326, spatial_index=True)
     latitude =  models.FloatField()
     longitude = models.FloatField()
 

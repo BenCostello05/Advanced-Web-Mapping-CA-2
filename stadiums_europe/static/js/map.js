@@ -7,6 +7,7 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap contributors'
 }).addTo(map);
 
+
 let markers = {};
 let outlines = {};
 let stadiumsData = {};
@@ -122,6 +123,18 @@ function addCountriesToMap(countries) {
             }
         })
 
+        outline.on('mouseover', () => {
+            outline.setStyle({
+                weight: 8
+            });
+        })
+
+        outline.on('mouseout', () => {
+            outline.setStyle({
+                weight: 1
+            });
+        })
+
     })
 }
 
@@ -168,6 +181,21 @@ function addMarkersToMap(stadiums) {
                 marker.closePopup();
                 mapDistancePoints(event);
             }
+        })
+
+
+        marker.on('mouseover', () => {
+            marker.setStyle({
+                weight: 6,
+                fillcolor: '#013947',
+            });
+        })
+
+        marker.on('mouseout', () => {
+            marker.setStyle({
+                weight: 3,
+                fillColor: '#00818c',
+            });
         })
 
 
