@@ -2,7 +2,8 @@ from django.urls import path
 from . import views
 from django.contrib.auth import views as auth_views
 
-
+#These are all the urls that make up the authentication of the stadium finder - login, register and password reset
+#Some have their own templates they follow so the pages are visually the same
 urlpatterns = [
     path('register/', views.register, name='register'),
     path("login/", auth_views.LoginView.as_view(
