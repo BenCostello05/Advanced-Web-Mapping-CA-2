@@ -191,9 +191,6 @@ function addMarkersToMap(stadiums) {
     stadiums.forEach(stadium => {
         const coords = stadium.geometry.coordinates; //Gets the stadium coordinates
 
-
-        console.log('Adding Markers to Map')
-
         //Creates a stadium marker at the coordinates
         const marker = L.circleMarker([coords[1],coords[0]], {
             radius: 4,
@@ -266,7 +263,6 @@ function addMarkersToMap(stadiums) {
                 else { // Popup is in weather info mode - infobutton switches to stadium info mode
                     infobutton.textContent = "Weather"
                     popupinfo.textContent = "Loading Info..."
-                    console.log("1");
                     const infocontent = createPopUpContent(properties, "Stadium"); //Creates the stadium info popup
                     popupinfo.innerHTML = `${infocontent}`; //Changes the popup to stadium info
 
@@ -400,7 +396,6 @@ function setupSearchListener() {
         searchTimeout = setTimeout(() => {
             const query = e.target.value.toLowerCase();
             const resultsDiv = document.getElementById('searchResults');
-
             //Checks to see that there is something inputted
             if (query.length === 0) {
                 resultsDiv.innerHTML = '';
@@ -422,7 +417,6 @@ function setupSearchListener() {
                 stadium.properties.name.toLowerCase().includes(query)
             );
 
-            
             //If no stadiums are found
             if (filtered.length === 0) {
                 resultsDiv.innerHTML = '<p style="color: #999;">No Stadiums found</p>';
