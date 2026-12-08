@@ -98,11 +98,11 @@ Modern web browser
 **Country Pop Up Information:**
 <img width="1440" height="813" alt="Explore 2" src="https://github.com/user-attachments/assets/562ec90b-da6e-4bb5-b77c-02241a9307df" />
 
-** Stadiums in a country **
+**Stadiums in a country**
 <img width="1440" height="813" alt="Explore 3" src="https://github.com/user-attachments/assets/87574248-83d9-4ed8-aa1d-0b2b560c26b5" />
 
-**Searching for a Stadiums:**
-<img width="1440" height="813" alt="Explore 4" src="https://github.com/user-attachments/assets/f6f60aaa-77fc-44a2-a087-1fb8807e3b38" />
+**Searching for Stadiums:**
+<img width="1440" height="812" alt="Explore 4" src="https://github.com/user-attachments/assets/68d8518d-2cb0-40f2-80a5-69271f0e1a67" />
 
 **Stadium Pop Up Information:**
 <img width="1440" height="813" alt="Explore 7" src="https://github.com/user-attachments/assets/2c826de4-7c9f-4fd0-863e-76e1d453b64a" />
@@ -114,13 +114,13 @@ Modern web browser
 <img width="1440" height="813" alt="Sign in" src="https://github.com/user-attachments/assets/b06f176e-38e0-4424-ab0b-9fc2850a843f" />
 
 **Reset Password**
-<img width="1440" height="813" alt="Reset Password" src="https://github.com/user-attachments/assets/b06da11a-c287-4351-82c8-a72214e158f2" />
+<img width="1440" height="812" alt="Reset Password" src="https://github.com/user-attachments/assets/7f6da1c9-a723-4bf4-812f-b6412369c1da" />
 <img width="1440" height="813" alt="Reset Password 2" src="https://github.com/user-attachments/assets/000b478d-128f-4177-a764-fe476311acd3" />
 <img width="1440" height="813" alt="Reset Password 3" src="https://github.com/user-attachments/assets/b6d65abc-35e0-4216-9b3f-c04f359c3410" />
 <img width="1440" height="813" alt="Reset Password 4" src="https://github.com/user-attachments/assets/1b4e1d98-3901-4059-9a12-fb93ea02d413" />
 
 **Register**
-<img width="1440" height="813" alt="Register" src="https://github.com/user-attachments/assets/4647c0a1-5476-4da2-9888-5f16661e1625" />
+<img width="1440" height="812" alt="Register" src="https://github.com/user-attachments/assets/78e79a5f-4d81-448d-9cfd-a83b989196e3" />
 <img width="1440" height="813" alt="Register 2" src="https://github.com/user-attachments/assets/1053ea0f-dfdd-4dcc-9331-50f2f3321d59" />
 
 **Nearest Search:**
