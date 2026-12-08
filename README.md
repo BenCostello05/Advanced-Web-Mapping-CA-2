@@ -1,5 +1,5 @@
 # Application: Stadium Finder <br>
-This application is a web mapping application for finding stadiums in Europe. It has 5 different modes the user can use. These 6 modes are explore, nearest search, radius search, area search, distance. 
+This application is a web mapping application for finding stadiums in Europe. It has 5 different modes the user can use. These 5 modes are explore, nearest search, radius search, area search, distance. 
 
 [User Guide](https://github.com/BenCostello05/Advanced-Web-Mapping-CA/blob/5bd3fc44912667437445282459b0a5fd2b85f484/User%20Guide.pdf)
 
