@@ -1,7 +1,7 @@
 # Application: Stadium Finder <br>
 This application is a web mapping application for finding stadiums in Europe. It has 5 different modes the user can use. These 5 modes are explore, nearest search, radius search, area search, distance. 
 
-[User Guide](https://github.com/BenCostello05/Advanced-Web-Mapping-CA/blob/5bd3fc44912667437445282459b0a5fd2b85f484/User%20Guide.pdf)
+[User Guide](https://github.com/BenCostello05/Advanced-Web-Mapping-CA-2/blob/3bc56b535ad63a1bc1a9f228a14a27926b8ebb68/User%20Guide.pdf)
 
 The data used in this application was found below: <br>
 Stadium Data: https://drawonamap.com/datasets/european-football-stadiums/ <br>
